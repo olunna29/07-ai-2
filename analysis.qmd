@@ -14,20 +14,41 @@ suppressPackageStartupMessages(library(tidyverse))
 
 ```{r}
 #| label: fig-storms
-#| fig-cap: "Number of named storms per year."
-named_storms <- storms %>%
-  filter(!str_detect(name, "^AL\\d")) %>%
-  group_by(year) %>%
-  summarize(num_storms = n_distinct(name))
+#| fig-cap: "Number of storms by type per year."
+#| message: false
+#| warning: false
+storm_counts <- storms %>%
+  filter(status %in% c("tropical depression", "tropical storm", "hurricane")) %>%
+  mutate(status = factor(status, levels = c("tropical depression", "tropical storm", "hurricane"))) %>%
+  group_by(year, status) %>%
+  summarize(num_storms = n_distinct(name), .groups = "drop") %>%
+  complete(year, status, fill = list(num_storms = 0))
 
-ggplot(named_storms, aes(x = year, y = num_storms)) +
-  geom_line(color = "steelblue", linewidth = 1) +
-  geom_point(color = "darkblue", size = 2) +
-  labs(
-    title = "Number of Named Storms per Year",
-    subtitle = "Analysis of historical storm records (1975-2024)",
-    x = "Year",
-    y = "Number of Named Storms"
+ggplot(storm_counts, aes(x = year, y = num_storms, fill = status)) +
+  geom_area(alpha = 0.85, color = "white", linewidth = 0.2) +
+  scale_fill_manual(
+    values = c(
+      "tropical depression" = "#9ecae1", # Light blue
+      "tropical storm"      = "#fd8d3c", # Orange
+      "hurricane"           = "#b30000"  # Dark red
+    ),
+    labels = c(
+      "tropical depression" = "Tropical Depression",
+      "tropical storm"      = "Tropical Storm",
+      "hurricane"           = "Hurricane"
+    )
   ) +
-  theme_minimal()
+  labs(
+    title = "Number of Storms by Type per Year",
+    subtitle = "Analysis of historical records for tropical depressions, tropical storms, and hurricanes (1975-2024)",
+    x = "Year",
+    y = "Number of Storms",
+    fill = "Storm Type"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(face = "bold", size = 13),
+    plot.subtitle = element_text(color = "gray30", size = 10)
+  )
 ```
