@@ -1,0 +1,21 @@
+*_files
+
+# Quarto metadata, cache, and build directories
+/.quarto/
+*_cache/
+/_freeze/
+
+# R-specific files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Ensure HTML files are not ignored
+!*.html
+!**/*.html

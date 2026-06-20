@@ -1,0 +1,33 @@
+---
+title: "Exploring Storms"
+author: "Oluchi Nnadi"
+execute:
+  echo: false
+---
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+suppressPackageStartupMessages(library(tidyverse))
+```
+
+```{r}
+#| label: fig-storms
+#| fig-cap: "Number of named storms per year."
+named_storms <- storms %>%
+  filter(!str_detect(name, "^AL\\d")) %>%
+  group_by(year) %>%
+  summarize(num_storms = n_distinct(name))
+
+ggplot(named_storms, aes(x = year, y = num_storms)) +
+  geom_line(color = "steelblue", linewidth = 1) +
+  geom_point(color = "darkblue", size = 2) +
+  labs(
+    title = "Number of Named Storms per Year",
+    subtitle = "Analysis of historical storm records (1975-2024)",
+    x = "Year",
+    y = "Number of Named Storms"
+  ) +
+  theme_minimal()
+```
